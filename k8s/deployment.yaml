@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: wisecow
-          image: ghcr.io/srinivasupolamuri/accuknox-wisecow:f48f92f216703982c44006dc1be6258c369b86c0
+          image: ghcr.io/srinivasupolamuri/accuknox-wisecow:51812c5eca69fb863d7f3a15d99fbead947dfcf0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
