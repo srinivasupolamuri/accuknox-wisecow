@@ -17,7 +17,7 @@ handleRequest() {
 	mod=`fortune`
 
     local body bytes
-    body=$(printf '<pre>%s</pre>' "$(cowsay "$mod")")
+    body=$(printf '<h1>Wisecow</h1><pre>%s</pre>' "$(cowsay "$mod")")
     bytes=$(printf '%s' "$body" | wc -c)
     printf 'HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' "$bytes" "$body" > "$RSPFILE"
 }
