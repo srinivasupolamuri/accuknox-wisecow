@@ -11,7 +11,8 @@ For the second problem statement, I selected system health monitoring and applic
 
 ## Architecture
 
-![Wisecow deployment architecture](docs/architecture.png)
+![Uploading architecture.png…]()
+
 
 | Layer | Implementation |
 |---|---|
