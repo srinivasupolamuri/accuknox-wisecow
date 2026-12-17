@@ -14,6 +14,7 @@ For the second problem statement, I selected system health monitoring and applic
 ![Uploading architecture.png…]()
 
 
+
 | Layer | Implementation |
 |---|---|
 | Container | Ubuntu 24.04, fortune, cowsay, OpenBSD netcat; non-root user; port 4499 |
