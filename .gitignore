@@ -1,0 +1,8 @@
+*.key
+*.crt
+*.pem
+*.log
+.env
+kubeconfig*
+__pycache__/
+certs/

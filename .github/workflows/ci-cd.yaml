@@ -1,0 +1,51 @@
+name: Build, test, publish and deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: wisecow-main
+  cancel-in-progress: true
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check source
+        run: |
+          bash -n wisecow.sh
+          python3 -m compileall -q scripts
+      - name: Define immutable image tag
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA" >> "$GITHUB_ENV"
+      - name: Build image
+        run: docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$IMAGE" .
+      - name: Smoke test
+        run: |
+          docker run -d --name wisecow-test -p 127.0.0.1:4499:4499 "$IMAGE"
+          trap 'docker logs wisecow-test; docker rm -f wisecow-test' EXIT
+          sleep 2
+          curl --fail --show-error --max-time 15 http://127.0.0.1:4499/ -o response.html
+          grep -q '<pre>' response.html
+      - name: Publish to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+      - name: Update desired Kubernetes image (Argo CD syncs automatically)
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "A newer commit exists; its workflow will publish and deploy."
+            exit 0
+          fi
+          sed -i "s|^          image: .*|          image: $IMAGE|" k8s/deployment.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/deployment.yaml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Deploy image $GITHUB_SHA"
+          git push origin HEAD:main
