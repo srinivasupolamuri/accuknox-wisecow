@@ -10,11 +10,7 @@ I containerized the upstream Wisecow Bash application and deployed it on a singl
 For the second problem statement, I selected system health monitoring and application health checking using Python's standard library.
 
 ## Architecture
-
 ![Wisecow deployment architecture](docs/architecture.png)
-
-
-
 | Layer | Implementation |
 |---|---|
 | Container | Ubuntu 24.04, fortune, cowsay, OpenBSD netcat; non-root user; port 4499 |
