@@ -10,7 +10,47 @@ I containerized the upstream Wisecow Bash application and deployed it on a singl
 For the second problem statement, I selected system health monitoring and application health checking using Python's standard library.
 
 ## Architecture
-![Wisecow deployment architecture](docs/architecture.png)
+
+## Project Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] -->|Git Push| B[GitHub Repository]
+    B --> C[GitHub Actions - CI]
+
+    C --> D[Docker Build and Smoke Test]
+    D -->|Publish Image| E[GitHub Container Registry]
+    C -->|Update Image Tag| F[Kubernetes Manifest in GitHub]
+
+    subgraph AWS["AWS EC2 - Ubuntu Server"]
+        subgraph K3S["K3s Kubernetes Cluster"]
+            G[Argo CD - Continuous Deployment]
+            H[Wisecow Deployment]
+            I[Wisecow Pod 1]
+            J[Wisecow Pod 2]
+            K[ClusterIP Service - Port 80]
+            L[Traefik Ingress Controller]
+            M[Kubernetes TLS Secret]
+
+            G -->|Automatic Sync| H
+            H --> I
+            H --> J
+            L --> K
+            K --> I
+            K --> J
+            M --> L
+        end
+
+        N[Python System Health Monitor]
+        O[Python Application Health Checker]
+        O --> K
+    end
+
+    F -->|GitOps Synchronization| G
+    E -->|Pull Container Image| H
+    P[User Browser] -->|HTTPS via SSH Tunnel| L
+```
+
 | Layer | Implementation |
 |---|---|
 | Container | Ubuntu 24.04, fortune, cowsay, OpenBSD netcat; non-root user; port 4499 |
